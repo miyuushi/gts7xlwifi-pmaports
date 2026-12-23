@@ -8,6 +8,9 @@ url="https://postmarketos.org"
 license="MIT"
 arch="aarch64"
 options="!check !archcheck"
+# The BOOT updater (linux-gts7xlwifi) is installed with `pmbootstrap install
+# --add linux-gts7xlwifi` after its shim is built from the rootfs export;
+# depending on it here would make first-pass rootfs builds circular.
 depends="postmarketos-base linux-samsung-gts7xl mkbootimg
 	i2c-tools kexec-tools iw bluez-btmgmt linux-firmware-ath11k
 	linux-firmware-qca linux-firmware-qcom hexagonrpcd
