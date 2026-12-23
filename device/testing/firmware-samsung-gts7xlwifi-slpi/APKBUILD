@@ -1,0 +1,29 @@
+# Maintainer: Miyu <miyu@miyuushi.space>
+# Sensor DSP (SLPI) firmware of the Samsung Galaxy Tab S7+ Wi-Fi (SM-T970).
+#
+# Not redistributable: signed for this device and extracted locally from the
+# T970XXS7DXH1 BASE tar's NON-HLOS.bin. The files are not in the repository:
+#   tools/extract-dsp.py slpi NON-HLOS.bin out-slpi
+pkgname=firmware-samsung-gts7xlwifi-slpi
+pkgver=20240802
+pkgrel=0
+pkgdesc="Samsung Galaxy Tab S7+ Wi-Fi sensor DSP firmware (local build only)"
+url="https://github.com/tarpediem/gts7xl-mainline"
+arch="aarch64"
+license="proprietary"
+options="!check !strip !archcheck !tracedeps"
+source="slpi.mbn slpir.jsn slpius.jsn"
+
+package() {
+	local f
+	for f in slpi.mbn slpir.jsn slpius.jsn; do
+		install -Dm644 "$srcdir"/$f \
+			"$pkgdir"/lib/firmware/qcom/sm8250/samsung/gts7xl/$f
+	done
+}
+
+sha512sums="
+44cc98b3d2c7260fe7968403d1994545cf558251304b180f2a266aa390010fc12598d65bde07faa4f6ce1c05605c6388fc57ac42913dcd272f92b37a0ef9891c  slpi.mbn
+050b37fd3dad01003d0abf7347c28860c88a1c5fa2bf70848f4bbfe9fb31ed8102c2fc57d2b2cb546c497c28011613f46329cf8121a727dcfb7ba4a909654e30  slpir.jsn
+33fcc2656d3883403734c9e12587692a423113bcf10f35e42ccaae18af8486385f3dfaa1cc4ae8cebcebe415087941839459f18ab6efea5d07e3ca10e7b48bda  slpius.jsn
+"

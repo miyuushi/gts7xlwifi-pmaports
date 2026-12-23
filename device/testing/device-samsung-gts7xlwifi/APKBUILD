@@ -1,0 +1,214 @@
+# Maintainer: Miyu <miyu@miyuushi.space>
+# Reference: <https://postmarketos.org/devicepkg>
+pkgname=device-samsung-gts7xlwifi
+pkgdesc="Samsung Galaxy Tab S7+ Wi-Fi"
+pkgver=1
+pkgrel=10
+url="https://postmarketos.org"
+license="MIT"
+arch="aarch64"
+options="!check !archcheck"
+depends="postmarketos-base linux-samsung-gts7xl linux-gts7xlwifi mkbootimg
+	i2c-tools kexec-tools iw bluez-btmgmt linux-firmware-ath11k
+	linux-firmware-qca linux-firmware-qcom hexagonrpcd
+	alsa-ucm-conf-samsung-gts7xlwifi iio-sensor-proxy"
+makedepends="devicepkg-dev"
+source="deviceinfo
+	00-gts7xl-usb-muic.sh
+	30-gts7xl.files
+	30-gts7xl.modules
+	50-gts7xl-modules.sh
+	60-gts7xl-powerkey.sh
+	initramfs-modprobe.conf
+	61-gts7xl-touch.hwdb
+	70-bt-keyboard-esc.hwdb
+	79-gts7xl-sensors.rules
+	80-gts7xl-otg.rules
+	81-gts7xl-rtc.rules
+	82-gts7xl-pen-touch.rules
+	90-gts7xl-udisks-ignore.rules
+	gts7xlwifi-write-boot
+	write-boot.conf
+	logind-lid.conf
+	logind-powerkey.conf
+	logind-sleep.conf
+	upower-gts7xl.conf
+	gts7xl-rtc-offset
+	gts7xl-rtc-offset.service
+	gts7xl-rtc-offset-save.service
+	gts7xl-rtc-offset-save.timer
+	gts7xl-bt-addr.sh
+	gts7xl-bt-addr.service
+	gts7xl-bt-addr.conf
+	gts7xl-bt-hid.conf
+	sshd-keyonly.conf
+	gts7xl-wheel.rules
+	gts7xl-powerkey.service
+	gts7xl-console.sysctl
+	plasma-powerdevilrc
+	plasma-kscreenlockerrc
+	plasma-kwinrc
+	60-gts7xl-speaker-protection.conf"
+
+build() {
+	devicepkg_build $startdir $pkgname
+}
+
+package() {
+	devicepkg_package $startdir $pkgname
+
+	install -Dm755 "$srcdir"/00-gts7xl-usb-muic.sh \
+		-t "$pkgdir"/usr/share/mkinitfs/hooks
+	install -Dm644 "$srcdir"/30-gts7xl.files \
+		-t "$pkgdir"/usr/share/mkinitfs/files
+	install -Dm755 "$srcdir"/50-gts7xl-modules.sh \
+		-t "$pkgdir"/usr/share/mkinitfs/hooks
+	install -Dm644 "$srcdir"/30-gts7xl.modules \
+		-t "$pkgdir"/usr/share/mkinitfs/modules
+	install -Dm644 "$srcdir"/initramfs-modprobe.conf \
+		-t "$pkgdir"/usr/share/gts7xl
+	install -Dm755 "$srcdir"/60-gts7xl-powerkey.sh \
+		-t "$pkgdir"/usr/share/mkinitfs/hooks
+
+	for f in 61-gts7xl-touch.hwdb 70-bt-keyboard-esc.hwdb; do
+		install -Dm644 "$srcdir"/$f -t "$pkgdir"/usr/lib/udev/hwdb.d
+	done
+	for f in 79-gts7xl-sensors.rules 80-gts7xl-otg.rules 81-gts7xl-rtc.rules \
+		82-gts7xl-pen-touch.rules 90-gts7xl-udisks-ignore.rules; do
+		install -Dm644 "$srcdir"/$f -t "$pkgdir"/usr/lib/udev/rules.d
+	done
+	install -Dm644 "$srcdir"/logind-lid.conf \
+		"$pkgdir"/etc/systemd/logind.conf.d/40-gts7xl-lid.conf
+	install -Dm644 "$srcdir"/logind-powerkey.conf \
+		"$pkgdir"/etc/systemd/logind.conf.d/40-gts7xl-powerkey.conf
+	install -Dm644 "$srcdir"/logind-sleep.conf \
+		"$pkgdir"/etc/systemd/logind.conf.d/90-gts7xl-sleep.conf
+	install -Dm644 "$srcdir"/upower-gts7xl.conf \
+		"$pkgdir"/etc/UPower/UPower.conf.d/60-gts7xl.conf
+
+	install -Dm755 "$srcdir"/gts7xl-rtc-offset "$pkgdir"/usr/libexec/gts7xl-rtc-offset
+	for f in gts7xl-rtc-offset.service gts7xl-rtc-offset-save.service gts7xl-rtc-offset-save.timer; do
+		install -Dm644 "$srcdir"/$f -t "$pkgdir"/usr/lib/systemd/system
+	done
+	sed -i 's|/usr/lib/gts7xl/gts7xl-rtc-offset|/usr/libexec/gts7xl-rtc-offset|g' \
+		"$pkgdir"/usr/lib/systemd/system/gts7xl-rtc-offset.service \
+		"$pkgdir"/usr/lib/systemd/system/gts7xl-rtc-offset-save.service
+	install -d "$pkgdir"/usr/lib/systemd/system/sysinit.target.wants \
+		"$pkgdir"/usr/lib/systemd/system/timers.target.wants
+	ln -s ../gts7xl-rtc-offset.service \
+		"$pkgdir"/usr/lib/systemd/system/sysinit.target.wants/gts7xl-rtc-offset.service
+	ln -s ../gts7xl-rtc-offset-save.timer \
+		"$pkgdir"/usr/lib/systemd/system/timers.target.wants/gts7xl-rtc-offset-save.timer
+
+	install -Dm755 "$srcdir"/gts7xl-bt-addr.sh "$pkgdir"/usr/libexec/gts7xl-bt-addr
+	install -Dm644 "$srcdir"/gts7xl-bt-addr.service -t "$pkgdir"/usr/lib/systemd/system
+	install -Dm644 "$srcdir"/gts7xl-bt-addr.conf \
+		"$pkgdir"/usr/lib/systemd/system/bluetooth.service.d/gts7xl-bt-addr.conf
+	install -Dm644 "$srcdir"/gts7xl-bt-hid.conf \
+		"$pkgdir"/usr/lib/modules-load.d/gts7xl-bt-hid.conf
+
+	install -Dm755 "$srcdir"/gts7xlwifi-write-boot \
+		"$pkgdir"/usr/libexec/gts7xlwifi-write-boot
+	install -Dm644 "$srcdir"/write-boot.conf \
+		"$pkgdir"/etc/gts7xlwifi/write-boot.conf
+}
+
+subpackages="$pkgname-plasma-mobile:plasma_mobile:noarch
+	$pkgname-audio:audio:noarch
+	$pkgname-sshd-keyonly:sshd_keyonly:noarch
+	$pkgname-polkit:polkit_rules:noarch
+	$pkgname-console:console:noarch
+	$pkgname-nonfree-firmware:nonfree_firmware:noarch"
+
+plasma_mobile() {
+	pkgdesc="Plasma Mobile defaults for Samsung Galaxy Tab S7+ Wi-Fi"
+	install_if="$pkgname=$pkgver-r$pkgrel postmarketos-ui-plasma-mobile"
+	install -Dm644 "$srcdir"/plasma-powerdevilrc "$subpkgdir"/etc/skel/.config/powerdevilrc
+	install -Dm644 "$srcdir"/plasma-kscreenlockerrc "$subpkgdir"/etc/skel/.config/kscreenlockerrc
+	install -Dm644 "$srcdir"/plasma-kwinrc "$subpkgdir"/etc/skel/.config/kwinrc
+}
+
+audio() {
+	pkgdesc="PipeWire speaker protection for Samsung Galaxy Tab S7+ Wi-Fi"
+	install_if="$pkgname=$pkgver-r$pkgrel postmarketos-base-ui-audio"
+	depends="!postmarketos-base-ui-audio-backend-pulseaudio
+		postmarketos-base-ui-audio-backend-pipewire
+		pipewire-filter-graph
+		pipewire-filter-graph-builtin
+		pipewire-filter-graph-ladspa
+		swh-fast-lookahead-limiter"
+	install -Dm644 "$srcdir"/60-gts7xl-speaker-protection.conf \
+		"$subpkgdir"/usr/share/pipewire/pipewire.conf.d/60-gts7xl-speaker-protection.conf
+}
+
+sshd_keyonly() {
+	pkgdesc="Key-only SSH server configuration for Samsung Galaxy Tab S7+ Wi-Fi"
+	depends="openssh-server"
+	install -Dm644 "$srcdir"/sshd-keyonly.conf \
+		"$subpkgdir"/etc/ssh/sshd_config.d/40-gts7xl-keyonly.conf
+}
+
+polkit_rules() {
+	pkgdesc="Wheel polkit rules for Samsung Galaxy Tab S7+ Wi-Fi"
+	depends="polkit"
+	install -Dm644 "$srcdir"/gts7xl-wheel.rules \
+		"$subpkgdir"/usr/share/polkit-1/rules.d/40-gts7xl-wheel.rules
+}
+
+console() {
+	pkgdesc="Console power-key and sysctl configuration for Samsung Galaxy Tab S7+ Wi-Fi"
+	install -Dm755 "$srcdir"/60-gts7xl-powerkey.sh "$subpkgdir"/usr/libexec/gts7xl-powerkey
+	install -Dm644 "$srcdir"/gts7xl-powerkey.service -t "$subpkgdir"/usr/lib/systemd/system
+	install -Dm644 "$srcdir"/gts7xl-console.sysctl \
+		"$subpkgdir"/usr/lib/sysctl.d/60-gts7xl-console.conf
+	install -d "$subpkgdir"/usr/lib/systemd/system/multi-user.target.wants
+	ln -s ../gts7xl-powerkey.service \
+		"$subpkgdir"/usr/lib/systemd/system/multi-user.target.wants/gts7xl-powerkey.service
+}
+
+nonfree_firmware() {
+	pkgdesc="Non-free firmware dependencies for Samsung Galaxy Tab S7+ Wi-Fi"
+	depends="linux-firmware-qcom firmware-samsung-gts7xlwifi-gpu firmware-samsung-gts7xlwifi-adsp
+		firmware-samsung-gts7xlwifi-slpi firmware-samsung-gts7xlwifi-venus
+		hexagonfs-samsung-gts7xlwifi alsa-ucm-conf-samsung-gts7xlwifi"
+	mkdir -p "$subpkgdir"
+}
+
+sha512sums="
+326223edc6a21271c656baed3591a31ac2b52bb1d4999ef5754f12ddbb3428aa30b01b8b4cabd4a920c9a1a7be917230c17adb4ab335ec7806faa3164e1ef6c3  deviceinfo
+b615aa48da3603b6f6d0426bf199a8fa3a3d8e2835e863f51b5b78529d695d93c5aeafcd14e68ae32a1b8bc9c25341768457ab64681ecb9b4fac08df8d5e99d8  00-gts7xl-usb-muic.sh
+a58822ce31bc485c162d9f2c77ffbbc1bb0a59fd84eac459815853cb8ce4d3796c96dfa7663c122d5a15bd2fe289c7ed24ff4de0be0be24fc1e70e5af5140569  30-gts7xl.files
+4e3df19d785212a60e31cc5b9e3edccd62808d2bd47270fabf6a4a90041163702709628583aa1c7ce5b430f6980344de6df7c72e9a7874b70d5929f86c262f4e  30-gts7xl.modules
+a630f2979a20cc06f8f6f2beef3db3c12deca6892cffe12e6ddbf9da43eb330fd958b002b02b1cfc0d584e512fe9b6de08c1d7686716e05365445359bd9bd819  50-gts7xl-modules.sh
+15179ee8fb8ff4a6cd177a54ed856151165457ba77b76a2b6f068b90974fd5ce6de907d50a0c7ce17512311d06d3cdaafe5c1725bc6041b3f6f12eb3972a3be4  60-gts7xl-powerkey.sh
+129278fa739191587e33371f0738f12ce2e1605be48ec840d20a67702a679e26070d98f9f8c475632ee151d2c44192b3a47b14f5823054b48a90a886118e0d77  initramfs-modprobe.conf
+b67ca8d5c3e40a700e3882ae9165fd127607a49ec95720170279a50389e0c8729b5974e580bde13637b31c26e6aed23379fffd7a3d1a06b6220929979fca32d7  61-gts7xl-touch.hwdb
+a825e7131f7f46790201f0625f9bf63a02de522506423ab8c4570bb4891db2e0cd4b7e5f910b786f916c18fee85e99d4bebbc2c1bfb1c4352e6671636f376a2b  70-bt-keyboard-esc.hwdb
+ec0c6f5e666d9796853c28a8d362b44ca4375a60d6251a2bb21dddee571b15d24413845afb2a725985c8823f674c6a0ff8285413e8771219d123f46425e26384  79-gts7xl-sensors.rules
+22a9f4982699b034aa12036494afc900b313726d1b571b29b806500120a41beb2db817cdb821df9cc7ae730c6609039e5397c34ac03e3c13cf98a3b48724147e  80-gts7xl-otg.rules
+969fc1d2d5aedb075996b6a5d6e71a01704ac30efc1c22258b4e1e260976026f203447cffc72b89c0c0545fe3c4f57565da125ac39b74805b1f1ca7fab8f67f8  81-gts7xl-rtc.rules
+dcafa738335da1ad2131232cf17074ff1bba0402bb1ba612f62af3d6d613e5037b7982cd7dd52319f2e4725974a5a43c03225a14aa69149240410c63fe003fc9  82-gts7xl-pen-touch.rules
+97d1a487b29f55294df9cd2e63fe309007d21a0a352cba7d2cbe822d6d74623adf5f8d711b5555828038623785e264123dfe6c6f126e3912d311c4d3cf98bfb5  90-gts7xl-udisks-ignore.rules
+4ce91573881ac22294f0f404a11a50e8561a44be68bc58ca7199aaa495aa9821630ec4eab74d11a3a9b507808022a1f3fdb08fa0a7441e009df7ae468d22c2be  gts7xlwifi-write-boot
+a8a93b5f4daa5e9d89f61e8224b6396d086c5cbb5a830eb8bdcb085d729f87cc752909478840a2f1c909a11f76d3a9f7448a1b38dc17f0aa032e625d50722808  write-boot.conf
+5383ff56241381fd91b879d289018eff6dffe4dbc9c9eb3048cd4e2d0282f297f19bfe7c7f0b2dc3c3aaa0198165d9c27362df1f2a2439d6cbcb6dceb5dd87e2  logind-lid.conf
+99bfb96f4f5d2cd17e6680a099b9d2489bb6cc04ecf9478a4ba3cd308c79609660b84ecaecb72d26e0294c69048378a5fb6973db98e464d60771fdef0948e333  logind-powerkey.conf
+c26e8e3a7ab02f409dd78ae80ebf3d50f9dd6a4939328944d9dae8d6c6a3c9a700463fcf84da6b51c2845eb477206eddf6dffbf1b54ed22103b0137b15820642  logind-sleep.conf
+c8aa77d04f4b042e8c771f5ae1bc733b4b49e0de6823b7f2b1fd334cfe1cebefe0eed2d1915946ebe93e9b0d83cb02101aba217977d9feeecf7ddf7e9e38f900  upower-gts7xl.conf
+bcaf66d607a5efc97374348dcaafabc1bfa0aaa60ca9d20e8db156316ad54bac883a6b9518f327c0486f4e6a6abc9d36b519a99c228e68faca4695604fbca126  gts7xl-rtc-offset
+bc28e715dbe908c7692cb814c41ece78ce945d471d7632cf8e1db59cbfeb9ea5a776e5aecf081d110738ccc6d8f810705270af3f717c7fe7175114d09c9bc91d  gts7xl-rtc-offset.service
+86a2c3a23748cedaad8c9fc744ba4624083d18adbb052da468ccab3262ed2ca14fcd5e7f7f8c4eb08a3c57b0b450f47a989cc1777934031433a0c9b417f9c90f  gts7xl-rtc-offset-save.service
+1d69b24611a4635d2435f868114b6dc20dd25b88137a63b75496b48fa5575dad4582c84715127bc73374655e3bcebd54c3a75b99d6523080e4975a67f474408e  gts7xl-rtc-offset-save.timer
+28dbabe6de19e6f4746d55ae70606307daa7d675cd233e3ddfcfe2ce5a973d5abe6bf1d02ee55bcad63be8401f63067ef5435d97660b21e714e9991a58b2bf86  gts7xl-bt-addr.sh
+3f796dbd82dfde9c16980e7849f1cfd43f66b9bea50ec29b13a76b3457e4949b91481898fe000e4f11cd29902799c334fb971e9dd37323230dcb2e14e269f3bd  gts7xl-bt-addr.service
+26e9f92986afc3f577527644e41b0b0a498652a6596df1f3a6de9e829efff6595eb9a98a85a72121ca125faa4c915ed884fb23e3358ea3e14ce28d82d0dea20e  gts7xl-bt-addr.conf
+9c393fd06fd1c52c33ac0517678094f97f066d4e2cfd87ed3e4c4c07dd434b6e5fca6a716ce1ca34d6cc3c23931bc0bbbdd8862696164b7c8a09d9d4466cc776  gts7xl-bt-hid.conf
+cd259f84b894e21095f7d67e6679fb30614c0075074b5fab1fd06de2a7689514e3e7428c33f51e642ba23828462f7b5df7e3b52b005f999a7c988881354aab74  sshd-keyonly.conf
+156da180d98861710beccea27a362063e3952878ff06ceb6c5c60da89eb917480c442065c1d47ae7c9de65bc9b9aff7b6929158fdd2dcd9e28cd8ba590e9aa11  gts7xl-wheel.rules
+a2d5c672c4ee6d239237412be4af23881309eeb4113b100451532a74a8fdfdd70be8ba653b3ba71c8d1e994a14793ac250212bbd74dbb63cba0041cdf37c4065  gts7xl-powerkey.service
+2115ee6a1d28bceda88379101936f42faaca42e65661b1cc7b9bbd7a636780daba6d7815b30147b679996ddfd3e589ebb8153c04029b61e78745a3d6abd9f88e  gts7xl-console.sysctl
+ba9e63f17d0b4b594d70eda0ee68f3e6a7116de3120ec2bcfbf90fe1eb001f8107d0accb7b90df0902cd91478e6b15329a541ff5c3c22e80575796291149b04b  plasma-powerdevilrc
+e058c1a4f0adf9ae93685a1ed7c9177b21c33b90106e3835726656f1dc1fe90a8bbd9530c7ed8eebed490f9545735426fadcf856542aa0ff85a12e11a14ff609  plasma-kscreenlockerrc
+6d80e7143fed83144f764fe680ba7aaf82f802d73029e9cf090509726e67ec8705788ba9b513ece93ad54481c424ee58bc9c8fec4e2183c56f509e2c7e003647  plasma-kwinrc
+57c4a9a097eec5cf0c38295e7b4bae6ccbc90f06b767e6a1ca9604d190de4be787c687b2b1e6bdc96011110c01a4cc360cfbc953e281e7293fe9f930cd1511cf  60-gts7xl-speaker-protection.conf
+"

@@ -1,0 +1,48 @@
+# Maintainer: Miyu <miyu@miyuushi.space>
+pkgname=hexagonrpcd
+pkgver=0.5.0
+pkgrel=0
+pkgdesc="Server for FastRPC remote procedure calls from Qualcomm DSPs (gts7xl sensor DSP)"
+url="https://github.com/linux-msm/hexagonrpc"
+arch="aarch64"
+license="GPL-3.0-or-later"
+depends="systemd"
+makedepends="meson linux-headers"
+options="!check !pmb:crossdirect"
+
+_commit=da7a3742ab8d5273a281b70ee11f16fb2cb6a690
+builddir="$srcdir/hexagonrpc-$_commit"
+source="hexagonrpc-da7a374.tar.gz::https://github.com/linux-msm/hexagonrpc/archive/$_commit.tar.gz
+	0001-rpcd-samsung-paths.patch
+	hexagonrpcd-sdsp.service
+	hexagonrpcd.sysusers
+	hexagonrpcd.tmpfiles
+	80-fastrpc.rules
+	"
+sha512sums="
+866ffde3110d3744cd6ea0dd4b965e640e293e21a77cd3767ba770515ed09dda11667d70f806d4fedad283d7e38671c2d455b6c612b7225a038930d3eac5bc2c  hexagonrpc-da7a374.tar.gz
+bbe2e4d51c64fcb53c477e1440771a86d3d1a624113cad0c524ce26b3b3ac30180df25a518296333055bfedbd58d568c6688981c642c9256e0b76f7f45239cf9  0001-rpcd-samsung-paths.patch
+774c597953de3e08863935e2475fe7078425892cf15a377832f71b3c59ce562f5cdbf12812c451aaba20ca000e05079ed73f4921ec10e7b2fda013010d90fa04  hexagonrpcd-sdsp.service
+0d19af722a0682bf7bf95fc573e7f85fb10f901947f5b60a2f53a240abeb344867a9e606d34b4ff3c40be75f311f8927146bbe16875bd99736c5958b79f3665f  hexagonrpcd.sysusers
+c01eebe8773a3eee9a95fabe0d075380fa5017303d0df29465f4b75265a8497fe1267883c86111424b6aa7aa89dcbce557728f94c05c280968d351be817b5d39  hexagonrpcd.tmpfiles
+e9bfce5d96794609f10e96e12fc49810f314efdd653a4d539ca6838b557a9ba6df520b4014b5f08c66c7f373a272166c9b17e7aac84981bdc15b2fc246b18542  80-fastrpc.rules
+"
+
+prepare() {
+	default_prepare
+}
+
+build() {
+	abuild-meson -Db_lto=true . output
+	meson compile ${JOBS:+-j ${JOBS}} -C output
+}
+
+package() {
+	DESTDIR="$pkgdir" meson install -C output
+	gzip -9 "$pkgdir"/usr/share/man/man1/hexagonrpcd.1
+	rm -f "$pkgdir"/usr/lib/systemd/system/hexagonrpcd-*.service
+	install -Dm644 "$srcdir"/hexagonrpcd-sdsp.service "$pkgdir/usr/lib/systemd/system/hexagonrpcd-sdsp.service"
+	install -Dm644 "$srcdir"/hexagonrpcd.sysusers "$pkgdir/usr/lib/sysusers.d/hexagonrpcd.conf"
+	install -Dm644 "$srcdir"/hexagonrpcd.tmpfiles "$pkgdir/usr/lib/tmpfiles.d/hexagonrpcd.conf"
+	install -Dm644 "$srcdir"/80-fastrpc.rules "$pkgdir/usr/lib/udev/rules.d/80-fastrpc.rules"
+}

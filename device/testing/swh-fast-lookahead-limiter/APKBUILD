@@ -1,0 +1,29 @@
+# Maintainer: Miyu <miyu@miyuushi.space>
+pkgname=swh-fast-lookahead-limiter
+pkgver=0.4.17
+_commit=8b50f3434b8b30dff16020d17608ced9ee04477b
+pkgrel=0
+pkgdesc="Steve Harris' fast lookahead limiter LADSPA plugin"
+url="https://github.com/swh/ladspa"
+arch="aarch64"
+license="GPL-2.0-or-later"
+makedepends="perl-xml-parser"
+source="$pkgname-$pkgver.tar.gz::https://codeload.github.com/swh/ladspa/tar.gz/$_commit"
+builddir="$srcdir/ladspa-$_commit"
+
+build() {
+	mkdir -p OUT
+	: > OUT/config.h
+	perl ./makestub.pl fast_lookahead_limiter_1913.xml > OUT/limiter.c
+	$CC $CFLAGS -fPIC -shared -Wl,--no-undefined -IOUT -I. \
+		OUT/limiter.c $LDFLAGS -lm -o OUT/fast_lookahead_limiter_1913.so
+}
+
+package() {
+	install -Dm755 OUT/fast_lookahead_limiter_1913.so \
+		"$pkgdir"/usr/lib/ladspa/fast_lookahead_limiter_1913.so
+}
+
+sha512sums="
+c04cfabbd131274c04dd4f429f544069f34906f58ce7eaf25798878830800d946942a45b090b4b1a0c8a93d656add7063d1fa937ab59f1413e5cea3510da567c  $pkgname-$pkgver.tar.gz
+"

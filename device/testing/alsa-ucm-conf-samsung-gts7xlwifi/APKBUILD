@@ -1,0 +1,27 @@
+# Maintainer: Miyu <miyu@miyuushi.space>
+pkgname=alsa-ucm-conf-samsung-gts7xlwifi
+pkgver=1
+pkgrel=1
+pkgdesc="ALSA UCM and WirePlumber configuration for the Samsung Galaxy Tab S7+ Wi-Fi speakers and microphones"
+url="https://postmarketos.org"
+arch="noarch"
+license="BSD-3-Clause"
+depends="alsa-ucm-conf"
+options="!check"
+builddir="$srcdir"
+source="card.conf HiFi.conf 51-gts7xl-speakers.conf"
+
+package() {
+	local ucm_cards="$pkgdir/usr/share/alsa/ucm2/conf.d/sm8250"
+	install -Dm644 card.conf "$ucm_cards/Samsung Galaxy Tab S7+ Wi-Fi.conf"
+	# The shared kernel still reports the 5G ALSA card name on SM-T970.
+	ln -s "Samsung Galaxy Tab S7+ Wi-Fi.conf" "$ucm_cards/Samsung Galaxy Tab S7+ 5G.conf"
+	install -Dm644 HiFi.conf -t "$pkgdir/usr/share/alsa/ucm2/Samsung/gts7xl"
+	install -Dm644 51-gts7xl-speakers.conf -t "$pkgdir/usr/share/wireplumber/wireplumber.conf.d"
+}
+
+sha512sums="
+24a895f3e090918400560446ada40a8ade71c03097ca02985a3235bb390e126372b50eefce1924b7b0a41f5f2f4b47e97c628e8011ad3f62567359212a84b3c1  card.conf
+3ab0b193c350130749aa5807e7797c4dcb494aff19d62d6cfd1ad464cc40ed84722e294f7e9dc372e23b4016651946f6116f9c0c8c53994cd0b5b25334edc7ff  HiFi.conf
+b52402f1c74aac11928861646a3fe6b15b7165ab65766179c58b409c9b454b32778bf5411173c85082fbd81f49f3fd7c2d46e69694840e7ad9145050318cedf7  51-gts7xl-speakers.conf
+"

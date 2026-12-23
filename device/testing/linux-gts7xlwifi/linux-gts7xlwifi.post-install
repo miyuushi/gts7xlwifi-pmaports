@@ -1,0 +1,5 @@
+#!/bin/sh
+# Run the BOOT writer after installing linux-gts7xlwifi (dry run unless enabled).
+[ -f /in-pmbootstrap ] && exit 0
+[ -x /usr/libexec/gts7xlwifi-write-boot ] || exit 0
+exec /usr/libexec/gts7xlwifi-write-boot

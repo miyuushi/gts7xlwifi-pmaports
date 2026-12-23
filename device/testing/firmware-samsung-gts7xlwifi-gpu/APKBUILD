@@ -1,0 +1,28 @@
+# Maintainer: Miyu <miyu@miyuushi.space>
+# Adreno 650 zap shader of the Samsung Galaxy Tab S7+ Wi-Fi (SM-T970).
+#
+# Not redistributable: it is signed for this device and only exists in Samsung's
+# firmware. The file is NOT in this repository. Make it locally from the stock BL tar:
+#   tools/extract-gpu-zap.py BL_T970<...>.tar.md5 build/firmware-gpu
+#   cp build/firmware-gpu/a650_zap.mbn <pmaports>/device/testing/firmware-samsung-gts7xlwifi-gpu/
+# (tools/ are the pinned gts7xl-mainline tools), then build this package.
+# pkgver = build date of T970XXS7DXH1; the sha512 below is the T970 NON-HLOS
+# image/a650_zap.{mdt,b00-b02} joined with tools/pil-squash.py.
+pkgname=firmware-samsung-gts7xlwifi-gpu
+pkgver=20240802
+pkgrel=0
+pkgdesc="Samsung Galaxy Tab S7+ Wi-Fi Adreno 650 zap shader (local build only)"
+url="https://postmarketos.org"
+arch="aarch64"
+license="proprietary"
+options="!check !strip !archcheck !tracedeps"
+source="a650_zap.mbn"
+
+package() {
+	install -Dm644 "$srcdir"/a650_zap.mbn \
+		"$pkgdir"/lib/firmware/qcom/sm8250/samsung/gts7xl/a650_zap.mbn
+}
+
+sha512sums="
+eb6ccdd24fa0a7c82f64617bc96e6d48361262218c22910e2c811801035434485f5b3ac02aaf33a0298eb6830c8d517d9e8b5a7c597f9330ece582fe38c94389  a650_zap.mbn
+"

@@ -1,0 +1,14 @@
+#!/bin/sh
+if id fastrpc >/dev/null 2>&1; then
+	chown -R fastrpc:fastrpc /var/lib/hexagonrpcd
+	chmod 750 /var/lib/hexagonrpcd /var/lib/hexagonrpcd/sensors-registry
+fi
+# apk resets file mtimes to SOURCE_DATE_EPOCH; restore the stock timestamps
+# recorded in the manifest (sns_reg.conf mtime must stay 1230735600).
+m=/usr/lib/hexagonfs-samsung-gts7xlwifi.mtimes
+if [ -r "$m" ]; then
+	while read -r epoch path; do
+		[ -e "$path" ] && touch -d "@$epoch" "$path"
+	done < "$m"
+fi
+exit 0

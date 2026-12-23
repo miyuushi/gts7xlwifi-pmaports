@@ -1,0 +1,64 @@
+# Maintainer: Miyu <miyu@miyuushi.space>
+# HexagonFS tree and per-device sensor registry of the Samsung Galaxy Tab S7+
+# Wi-Fi (SM-T970), served to the SLPI by hexagonrpcd.
+#
+# Not redistributable / per-device calibration: the tarball is local only and
+# ignored by git. It is built from:
+#   - BL dspso.bin /sdsp libraries
+#   - stock vendor.img /etc/sensors/sns_reg_config
+#   - this tablet's /dev/sda8 (persist) /sensors/registry backup (2026-12-23)
+#   - static socinfo values for SM8250 MTP
+pkgname=hexagonfs-samsung-gts7xlwifi
+pkgver=20261223
+pkgrel=1
+pkgdesc="Sensor DSP files and registry for Samsung Galaxy Tab S7+ Wi-Fi (local build only)"
+url="https://github.com/tarpediem/gts7xl-mainline"
+arch="aarch64"
+license="proprietary"
+options="!check !strip !archcheck !tracedeps textrels"
+depends="hexagonrpcd"
+install="$pkgname.post-install $pkgname.post-upgrade"
+source="hexagonfs.tar.gz
+	60-gts7xl-sensors.conf"
+
+build() {
+	:
+}
+
+package() {
+	local t="$pkgdir/usr/share/qcom/sm8250/Samsung/gts7xlwifi"
+	install -d -m755 "$t/sensors" "$pkgdir/var/lib/hexagonrpcd/sensors-registry"
+	cp -a "$srcdir/hexagonfs/dsp" "$srcdir/hexagonfs/socinfo" "$t/"
+	cp -a "$srcdir/hexagonfs/sensors/sns_reg.conf" \
+		"$srcdir/hexagonfs/sensors/sns_reg_version" "$t/sensors/"
+	cp -a "$srcdir/hexagonfs/sensors/registry/." \
+		"$pkgdir/var/lib/hexagonrpcd/sensors-registry/"
+	ln -s /var/lib/hexagonrpcd/sensors-registry "$t/sensors/registry"
+	install -Dm644 "$srcdir/60-gts7xl-sensors.conf" \
+		"$pkgdir/usr/lib/tmpfiles.d/60-gts7xl-sensors.conf"
+	install -d -m755 "$pkgdir/usr/lib"
+	(
+		cd "$srcdir/hexagonfs"
+		for f in $(find dsp socinfo sensors/sns_reg.conf \
+			sensors/sns_reg_version sensors/registry -type f | LC_ALL=C sort); do
+			case "$f" in
+			sensors/registry/*)
+				dest="/var/lib/hexagonrpcd/sensors-registry/${f#sensors/registry/}"
+				;;
+			*)
+				dest="/usr/share/qcom/sm8250/Samsung/gts7xlwifi/$f"
+				;;
+			esac
+			printf '%s %s\n' "$(stat -c %Y "$f")" "$dest"
+		done
+	) > "$pkgdir/usr/lib/hexagonfs-samsung-gts7xlwifi.mtimes"
+	find "$t" "$pkgdir/var/lib/hexagonrpcd/sensors-registry" -type d \
+		-exec chmod 755 {} +
+	find "$t" "$pkgdir/var/lib/hexagonrpcd/sensors-registry" -type f \
+		-exec chmod 644 {} +
+}
+
+sha512sums="
+c8f924cb8a205e7e3fb1dc642e3addfd6dd55aeb999076d9f75741093cf75505f2d18454b3dc8467d2ad3c29715f0839c0761c897118c5f93366ef37a9aae57a  hexagonfs.tar.gz
+c4d5381fff9430ffd460860554565669920c98a34306c3e8e609802031ca8a2ecb550ad72592c261b674a9c3eb0862254c3e6bb7be493c1dac6e35a7e8b7ce5e  60-gts7xl-sensors.conf
+"

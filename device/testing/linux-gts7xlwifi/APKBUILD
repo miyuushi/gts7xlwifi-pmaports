@@ -1,0 +1,37 @@
+# Maintainer: Miyu <miyu@miyuushi.space>
+# Nura/pmaports companion package for the Samsung Galaxy Tab S7+ Wi-Fi.
+#
+# Carries the prebuilt BOOT image (boot shim + mainline kernel + DTB + pmOS
+# initramfs) and writes it to the BOOT partition through a package trigger.
+# Build arrangement matches the kernel package version it depends on; the
+# image contains Samsung-derived bits from the stock T970 firmware (stock boot
+# header, DTB, vbmeta blob), so it is local-only and not committed.
+#
+# Rebuild the image from a pmbootstrap export and update this APKBUILD with the
+# host script scripts/build-t970-boot.py in the mainline work tree.
+pkgname=linux-gts7xlwifi
+pkgver=7.3.4
+pkgrel=32
+pkgdesc="BOOT image updater for Samsung Galaxy Tab S7+ Wi-Fi (gts7xlwifi)"
+url="https://postmarketos.org"
+arch="aarch64"
+license="MIT"
+options="!check !strip !archcheck !tracedeps"
+depends="linux-samsung-gts7xl=$pkgver-r$pkgrel coreutils util-linux"
+triggers="$pkgname.trigger=/usr/share/kernel/*"
+install="$pkgname.post-install"
+source="boot-shim.img"
+
+package() {
+	install -Dm644 "$srcdir"/boot-shim.img \
+		"$pkgdir"/usr/lib/gts7xlwifi/boot-shim.img
+	(
+		cd "$pkgdir"/usr/lib/gts7xlwifi
+		sha256sum boot-shim.img > boot-shim.img.sha256
+		chmod 644 boot-shim.img.sha256
+	)
+}
+
+sha512sums="
+19f8305e2661b7451017d646e3b99fbb756b121f96a471f6ab0a2e6429ee8f167c092b228ed596a34ec4e845a39ed651abd4a13b3429fada0c6403f69b33405f  boot-shim.img
+"

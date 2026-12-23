@@ -1,0 +1,24 @@
+# Maintainer: Miyu <miyu@miyuushi.space>
+# Venus video firmware of the Samsung Galaxy Tab S7+ Wi-Fi (SM-T970).
+#
+# Not redistributable: signed for this device and extracted locally from the
+# T970XXS7DXH1 BASE tar's NON-HLOS.bin. The file is not in the repository:
+#   tools/extract-venus.py NON-HLOS.bin out-venus
+pkgname=firmware-samsung-gts7xlwifi-venus
+pkgver=20240802
+pkgrel=0
+pkgdesc="Samsung Galaxy Tab S7+ Wi-Fi Venus video firmware (local build only)"
+url="https://github.com/tarpediem/gts7xl-mainline"
+arch="aarch64"
+license="proprietary"
+options="!check !strip !archcheck !tracedeps"
+source="venus.mbn"
+
+package() {
+	install -Dm644 "$srcdir"/venus.mbn \
+		"$pkgdir"/lib/firmware/qcom/sm8250/samsung/gts7xl/venus.mbn
+}
+
+sha512sums="
+4790c672f852085e032d744e309335ebe33a30d86d6b85b743972d50e1d69d1e2c87a95218f52584d512d74e0b929f05d5193880a8a2a78cb094b5d48a37370c  venus.mbn
+"

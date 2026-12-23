@@ -1,0 +1,63 @@
+#!/bin/sh
+# Write the packaged boot image (shim + mainline kernel + DTB + pmOS initramfs)
+# to the BOOT partition. Called by the linux-gts7xlwifi package trigger after the
+# kernel package is installed or upgraded.
+# RECOVERY is never touched: it stays on a known-good image as the fallback.
+#
+# Dry run unless /etc/gts7xlwifi/write-boot.conf contains WRITE_BOOT=yes.
+#   gts7xlwifi-write-boot [--dry-run] [IMAGE]
+set -eu
+
+img=${1:-/usr/lib/gts7xlwifi/boot-shim.img}
+[ "${1:-}" = --dry-run ] && {
+	dry=1
+	img=${2:-/usr/lib/gts7xlwifi/boot-shim.img}
+} || dry=0
+
+conf=/etc/gts7xlwifi/write-boot.conf
+if [ -r "$conf" ]; then
+	# shellcheck disable=SC1090
+	. "$conf"
+fi
+[ "${WRITE_BOOT:-no}" = yes ] || dry=1
+
+part=/dev/disk/by-partlabel/boot
+backups=/var/lib/gts7xlwifi
+say() { echo "gts7xlwifi-write-boot: $*"; }
+
+[ -f "$img" ] || { say "no image $img"; exit 1; }
+[ -f "$img.sha256" ] || { say "no $img.sha256"; exit 1; }
+want=$(cut -d' ' -f1 "$img.sha256")
+have=$(sha256sum "$img" | cut -d' ' -f1)
+[ "$want" = "$have" ] || { say "image sha256 mismatch, not writing"; exit 1; }
+[ -b "$part" ] || { say "no BOOT partition ($part)"; exit 1; }
+dev=$(readlink -f "$part")
+psize=$(blockdev --getsize64 "$dev")
+isize=$(stat -c %s "$img")
+[ "$isize" -le "$psize" ] || { say "image $isize bytes > BOOT $psize bytes"; exit 1; }
+# Refuse anything that does not look like an Android boot image.
+[ "$(head -c 8 "$img")" = ANDROID! ] || { say "not an Android boot image"; exit 1; }
+cur=$(head -c "$isize" "$dev" | sha256sum | cut -d' ' -f1)
+if [ "$cur" = "$want" ]; then
+	say "BOOT already holds this image"
+	exit 0
+fi
+say "BOOT=$dev ($psize bytes), image $img ($isize bytes, sha256 ${want%????????????????????????????????})"
+if [ "$dry" = 1 ]; then
+	say "dry run: would back up BOOT to $backups/boot-<date>.img, write the image, read it back"
+	say "enable with WRITE_BOOT=yes in $conf"
+	exit 0
+fi
+mkdir -p "$backups"
+bk=$backups/boot-$(date +%Y%m%d-%H%M%S).img
+head -c "$psize" "$dev" > "$bk"
+ls -1t "$backups"/boot-*.img | tail -n +3 | xargs -r rm -f   # keep the last two
+dd if="$img" of="$dev" bs=1M conv=fsync status=none
+sync
+back=$(head -c "$isize" "$dev" | sha256sum | cut -d' ' -f1)
+if [ "$back" != "$want" ]; then
+	say "READ-BACK MISMATCH: restoring $bk"
+	dd if="$bk" of="$dev" bs=1M conv=fsync status=none
+	exit 1
+fi
+say "BOOT written and verified (previous BOOT saved in $bk). RECOVERY unchanged."
