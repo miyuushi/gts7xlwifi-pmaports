@@ -1,0 +1,15 @@
+diff --git a/sound/soc/qcom/qdsp6/q6asm-dai.c b/sound/soc/qcom/qdsp6/q6asm-dai.c
+--- a/sound/soc/qcom/qdsp6/q6asm-dai.c
++++ b/sound/soc/qcom/qdsp6/q6asm-dai.c
+@@ -297,7 +297,10 @@ static int q6asm_dai_prepare(struct snd_soc_component *component,
+ 	if (ret < 0)
+ 		dev_info(dev, "%s: CMD Format block failed\n", __func__);
+-	else
++	else {
+ 		prtd->state = Q6ASM_STREAM_RUNNING;
++		if (substream->stream == SNDRV_PCM_STREAM_PLAYBACK)
++			prtd->queue_ptr = 0;
++	}
+ 
+ 	return ret;
+ 
