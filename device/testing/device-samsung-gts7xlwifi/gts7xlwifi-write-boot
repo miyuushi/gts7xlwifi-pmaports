@@ -24,17 +24,32 @@ fi
 part=/dev/disk/by-partlabel/boot
 backups=/var/lib/gts7xlwifi
 say() { echo "gts7xlwifi-write-boot: $*"; }
+cleanup=
+cleanup_tmp() { [ -z "$cleanup" ] || rm -f "$cleanup"; }
+trap cleanup_tmp EXIT
 
 [ -f "$img" ] || { say "no image $img"; exit 1; }
 [ -f "$img.sha256" ] || { say "no $img.sha256"; exit 1; }
 want=$(cut -d' ' -f1 "$img.sha256")
 have=$(sha256sum "$img" | cut -d' ' -f1)
 [ "$want" = "$have" ] || { say "image sha256 mismatch, not writing"; exit 1; }
-[ -b "$part" ] || { say "no BOOT partition ($part)"; exit 1; }
+cleanup=
+if [ -x /usr/libexec/gts7xlwifi-patch-cmdline ] && [ -r /proc/cmdline ]; then
+	tmp=$(mktemp /tmp/gts7xlwifi-boot.XXXXXX.img)
+	cleanup=$tmp
+	if ! /usr/libexec/gts7xlwifi-patch-cmdline "$img" "$tmp" --cmdline-file /proc/cmdline; then
+		rm -f "$tmp"
+		say "could not apply this installation's pmOS UUIDs to the boot image"
+		exit 1
+	fi
+	img=$tmp
+	want=$(sha256sum "$img" | cut -d' ' -f1)
+fi
+[ -b "$part" ] || { [ -n "$cleanup" ] && rm -f "$cleanup"; say "no BOOT partition ($part)"; exit 1; }
 dev=$(readlink -f "$part")
 psize=$(blockdev --getsize64 "$dev")
 isize=$(stat -c %s "$img")
-[ "$isize" -le "$psize" ] || { say "image $isize bytes > BOOT $psize bytes"; exit 1; }
+[ "$isize" -le "$psize" ] || { [ -n "$cleanup" ] && rm -f "$cleanup"; say "image $isize bytes > BOOT $psize bytes"; exit 1; }
 # Refuse anything that does not look like an Android boot image.
 [ "$(head -c 8 "$img")" = ANDROID! ] || { say "not an Android boot image"; exit 1; }
 cur=$(head -c "$isize" "$dev" | sha256sum | cut -d' ' -f1)

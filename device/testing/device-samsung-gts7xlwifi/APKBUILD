@@ -3,7 +3,7 @@
 pkgname=device-samsung-gts7xlwifi
 pkgdesc="Samsung Galaxy Tab S7+ Wi-Fi"
 pkgver=1
-pkgrel=10
+pkgrel=11
 url="https://postmarketos.org"
 license="MIT"
 arch="aarch64"
@@ -11,7 +11,7 @@ options="!check !archcheck"
 depends="postmarketos-base linux-samsung-gts7xl linux-gts7xlwifi mkbootimg
 	i2c-tools kexec-tools iw bluez-btmgmt linux-firmware-ath11k
 	linux-firmware-qca linux-firmware-qcom hexagonrpcd
-	alsa-ucm-conf-samsung-gts7xlwifi iio-sensor-proxy"
+	alsa-ucm-conf-samsung-gts7xlwifi iio-sensor-proxy python3"
 makedepends="devicepkg-dev"
 source="deviceinfo
 	00-gts7xl-usb-muic.sh
@@ -28,6 +28,7 @@ source="deviceinfo
 	82-gts7xl-pen-touch.rules
 	90-gts7xl-udisks-ignore.rules
 	gts7xlwifi-write-boot
+	gts7xlwifi-patch-cmdline.py
 	write-boot.conf
 	logind-lid.conf
 	logind-powerkey.conf
@@ -109,6 +110,8 @@ package() {
 
 	install -Dm755 "$srcdir"/gts7xlwifi-write-boot \
 		"$pkgdir"/usr/libexec/gts7xlwifi-write-boot
+	install -Dm755 "$srcdir"/gts7xlwifi-patch-cmdline.py \
+		"$pkgdir"/usr/libexec/gts7xlwifi-patch-cmdline
 	install -Dm644 "$srcdir"/write-boot.conf \
 		"$pkgdir"/etc/gts7xlwifi/write-boot.conf
 }
@@ -189,7 +192,8 @@ ec0c6f5e666d9796853c28a8d362b44ca4375a60d6251a2bb21dddee571b15d24413845afb2a7259
 969fc1d2d5aedb075996b6a5d6e71a01704ac30efc1c22258b4e1e260976026f203447cffc72b89c0c0545fe3c4f57565da125ac39b74805b1f1ca7fab8f67f8  81-gts7xl-rtc.rules
 dcafa738335da1ad2131232cf17074ff1bba0402bb1ba612f62af3d6d613e5037b7982cd7dd52319f2e4725974a5a43c03225a14aa69149240410c63fe003fc9  82-gts7xl-pen-touch.rules
 97d1a487b29f55294df9cd2e63fe309007d21a0a352cba7d2cbe822d6d74623adf5f8d711b5555828038623785e264123dfe6c6f126e3912d311c4d3cf98bfb5  90-gts7xl-udisks-ignore.rules
-4ce91573881ac22294f0f404a11a50e8561a44be68bc58ca7199aaa495aa9821630ec4eab74d11a3a9b507808022a1f3fdb08fa0a7441e009df7ae468d22c2be  gts7xlwifi-write-boot
+d9d49da162b5535f4c6c7df9881a93fb295c56b5339b3a96a7d426b0eb3417db0950e3b181e351f073b2f005d622b840e7fd350cb1c76b1a4adcef02c8a0d82f  gts7xlwifi-write-boot
+b57a0edd6da031daf808edf2d34c89e6c2c030ab08540dc6b4cf77885108264e7e6497e97c8aee0f848fa34f06823fa883fa4c844bae9faa3be14280c1f473e8  gts7xlwifi-patch-cmdline.py
 a8a93b5f4daa5e9d89f61e8224b6396d086c5cbb5a830eb8bdcb085d729f87cc752909478840a2f1c909a11f76d3a9f7448a1b38dc17f0aa032e625d50722808  write-boot.conf
 5383ff56241381fd91b879d289018eff6dffe4dbc9c9eb3048cd4e2d0282f297f19bfe7c7f0b2dc3c3aaa0198165d9c27362df1f2a2439d6cbcb6dceb5dd87e2  logind-lid.conf
 99bfb96f4f5d2cd17e6680a099b9d2489bb6cc04ecf9478a4ba3cd308c79609660b84ecaecb72d26e0294c69048378a5fb6973db98e464d60771fdef0948e333  logind-powerkey.conf
