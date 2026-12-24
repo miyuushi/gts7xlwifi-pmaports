@@ -1,0 +1,17 @@
+#!/bin/sh
+# Make Waydroid's LXC configuration run the start-host hook that caps pid_max.
+# Waydroid 1.6.3 writes config_3 into the generated config during init, so
+# update both the source snippet and an already generated config.
+set -eu
+hook=/usr/lib/waydroid/data/scripts/waydroid-start-host.sh
+[ -x "$hook" ] || exit 0
+
+for config in \
+	/usr/lib/waydroid/data/configs/config_3 \
+	/var/lib/waydroid/lxc/waydroid/config
+do
+	[ -f "$config" ] || continue
+	if ! grep -q '^lxc\.hook\.start-host[[:space:]]*=' "$config"; then
+		printf '\nlxc.hook.start-host = %s\n' "$hook" >> "$config"
+	fi
+done

@@ -3,7 +3,7 @@
 pkgname=device-samsung-gts7xlwifi
 pkgdesc="Samsung Galaxy Tab S7+ Wi-Fi"
 pkgver=1
-pkgrel=12
+pkgrel=13
 url="https://postmarketos.org"
 license="MIT"
 arch="aarch64"
@@ -52,7 +52,10 @@ source="deviceinfo
 	plasma-powerdevilrc
 	plasma-kscreenlockerrc
 	plasma-kwinrc
-	60-gts7xl-speaker-protection.conf"
+	60-gts7xl-speaker-protection.conf
+	waydroid-start-host.sh
+	gts7xl-waydroid-pidmax-prepare
+	gts7xl-waydroid-pidmax.conf"
 
 build() {
 	devicepkg_build $startdir $pkgname
@@ -117,6 +120,13 @@ package() {
 		"$pkgdir"/usr/libexec/gts7xlwifi-patch-cmdline
 	install -Dm644 "$srcdir"/write-boot.conf \
 		"$pkgdir"/etc/gts7xlwifi/write-boot.conf
+
+	install -Dm755 "$srcdir"/waydroid-start-host.sh \
+		"$pkgdir"/usr/lib/waydroid/data/scripts/waydroid-start-host.sh
+	install -Dm755 "$srcdir"/gts7xl-waydroid-pidmax-prepare \
+		"$pkgdir"/usr/libexec/gts7xl-waydroid-pidmax-prepare
+	install -Dm644 "$srcdir"/gts7xl-waydroid-pidmax.conf \
+		"$pkgdir"/usr/lib/systemd/system/waydroid-container.service.d/10-gts7xl-pidmax.conf
 }
 
 subpackages="$pkgname-plasma-mobile:plasma_mobile:noarch
@@ -218,4 +228,7 @@ ba9e63f17d0b4b594d70eda0ee68f3e6a7116de3120ec2bcfbf90fe1eb001f8107d0accb7b90df09
 e058c1a4f0adf9ae93685a1ed7c9177b21c33b90106e3835726656f1dc1fe90a8bbd9530c7ed8eebed490f9545735426fadcf856542aa0ff85a12e11a14ff609  plasma-kscreenlockerrc
 6d80e7143fed83144f764fe680ba7aaf82f802d73029e9cf090509726e67ec8705788ba9b513ece93ad54481c424ee58bc9c8fec4e2183c56f509e2c7e003647  plasma-kwinrc
 57c4a9a097eec5cf0c38295e7b4bae6ccbc90f06b767e6a1ca9604d190de4be787c687b2b1e6bdc96011110c01a4cc360cfbc953e281e7293fe9f930cd1511cf  60-gts7xl-speaker-protection.conf
+cab2cb4880811bd1f891cc62324a148ab65edbe139183344fb3bf509e1c47b8c893ccde1686e2d274f468adf4be47fd72f89ca1aca812c0df31e0ab43152acec  waydroid-start-host.sh
+1a2d015b6a719973c53945972329f5c2aba374afd2718b702c85ff043bfd3070568ba9862aff8e67e8e20be4eb126576ec46489497ae55127dbf2d6baac615d0  gts7xl-waydroid-pidmax-prepare
+f36cc81c5613052a516911d4d7de09bf8ecc8424cb21235a4ee05486a39a8ce9a83ad27cdae225b5a38ef7642c5e98f8b3367dde6d7cfe3121945cd0e2e02863  gts7xl-waydroid-pidmax.conf
 "
