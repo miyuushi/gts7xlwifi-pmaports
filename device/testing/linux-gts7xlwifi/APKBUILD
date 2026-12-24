@@ -11,8 +11,8 @@
 # host script scripts/build-t970-boot.py in the mainline work tree.
 pkgname=linux-gts7xlwifi
 pkgver=7.3.4
-pkgrel=33
-_kernelrel=32
+pkgrel=35
+_kernelrel=33
 pkgdesc="BOOT image updater for Samsung Galaxy Tab S7+ Wi-Fi (gts7xlwifi)"
 url="https://postmarketos.org"
 arch="aarch64"
@@ -34,5 +34,5 @@ package() {
 }
 
 sha512sums="
-19f8305e2661b7451017d646e3b99fbb756b121f96a471f6ab0a2e6429ee8f167c092b228ed596a34ec4e845a39ed651abd4a13b3429fada0c6403f69b33405f  boot-shim.img
+231b32950067dcc5cc46922c8d67f61084d319161d8edaa1270ec33f9f18605ddbaada191c1e0f04630586a311c8c8770a41bcbff77f4335899d0f24017262e8  boot-shim.img
 "
