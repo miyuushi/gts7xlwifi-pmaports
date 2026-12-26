@@ -1,0 +1,6 @@
+[Unit]
+Description=Restart iio-sensor-proxy after system resume
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'sleep 8; exec /usr/bin/systemctl restart iio-sensor-proxy.service'

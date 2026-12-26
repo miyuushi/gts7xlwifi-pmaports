@@ -1,0 +1,6 @@
+#!/bin/sh
+# systemd-sleep post hook: schedule an iio-sensor-proxy restart after the
+# user session has thawed, so KWin can re-claim the orientation sensor.
+set -eu
+[ "${1:-}" = "post" ] || exit 0
+systemctl --no-block start gts7xl-iio-resume.service

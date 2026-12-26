@@ -3,7 +3,7 @@
 pkgname=device-samsung-gts7xlwifi
 pkgdesc="Samsung Galaxy Tab S7+ Wi-Fi"
 pkgver=1
-pkgrel=13
+pkgrel=14
 url="https://postmarketos.org"
 license="MIT"
 arch="aarch64"
@@ -55,7 +55,9 @@ source="deviceinfo
 	60-gts7xl-speaker-protection.conf
 	waydroid-start-host.sh
 	gts7xl-waydroid-pidmax-prepare
-	gts7xl-waydroid-pidmax.conf"
+	gts7xl-waydroid-pidmax.conf
+	90-gts7xl-iio-restart
+	gts7xl-iio-resume.service"
 
 build() {
 	devicepkg_build $startdir $pkgname
@@ -127,6 +129,11 @@ package() {
 		"$pkgdir"/usr/libexec/gts7xl-waydroid-pidmax-prepare
 	install -Dm644 "$srcdir"/gts7xl-waydroid-pidmax.conf \
 		"$pkgdir"/usr/lib/systemd/system/waydroid-container.service.d/10-gts7xl-pidmax.conf
+
+	install -Dm755 "$srcdir"/90-gts7xl-iio-restart \
+		"$pkgdir"/usr/lib/systemd/system-sleep/90-gts7xl-iio-restart
+	install -Dm644 "$srcdir"/gts7xl-iio-resume.service \
+		"$pkgdir"/usr/lib/systemd/system/gts7xl-iio-resume.service
 }
 
 subpackages="$pkgname-plasma-mobile:plasma_mobile:noarch
@@ -231,4 +238,6 @@ e058c1a4f0adf9ae93685a1ed7c9177b21c33b90106e3835726656f1dc1fe90a8bbd9530c7ed8eeb
 cab2cb4880811bd1f891cc62324a148ab65edbe139183344fb3bf509e1c47b8c893ccde1686e2d274f468adf4be47fd72f89ca1aca812c0df31e0ab43152acec  waydroid-start-host.sh
 1a2d015b6a719973c53945972329f5c2aba374afd2718b702c85ff043bfd3070568ba9862aff8e67e8e20be4eb126576ec46489497ae55127dbf2d6baac615d0  gts7xl-waydroid-pidmax-prepare
 f36cc81c5613052a516911d4d7de09bf8ecc8424cb21235a4ee05486a39a8ce9a83ad27cdae225b5a38ef7642c5e98f8b3367dde6d7cfe3121945cd0e2e02863  gts7xl-waydroid-pidmax.conf
+c6c94e14c8e40976bc2c1cf8dba77eab2b701595ff2e6b6270f4a0ce7f70740173901694c83f503f2300b337072fdbb75ef7afea7844e3f73a4b176e9cafb7ef  90-gts7xl-iio-restart
+45dd1cf0985077f6f6c4c539a9e16e415dc3cbf6a2c8aa68595ccd4db3b004ee72e0685c3acd36452d4c4dad8fe75ef40035a98b30cefc15c2d7e9acd722ff0b  gts7xl-iio-resume.service
 "
